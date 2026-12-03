@@ -335,29 +335,13 @@
             throw new Error(result.message || 'Unable to submit order. Please try again.');
           }
 
-          if (confirmationBox) {
-            confirmationBox.classList.remove('is-error');
-            confirmationBox.innerHTML = `
-              <h3>Order Received!</h3>
-              <p>Thank you, <strong>${escapeHtml(values.full_name)}</strong>. Your order for <strong>The Best Diagnostics Car Scanner</strong> has been submitted for <strong>Payment on Delivery (₦28,500)</strong>.</p>
-              <p style="margin-top: 8px; color: #d6bcfa;">
-                <strong>Phone:</strong> ${escapeHtml(values.phone)}<br>
-                <strong>Delivery Address:</strong> ${escapeHtml(values.address)}, ${escapeHtml(values.city)}, ${escapeHtml(values.state)}
-              </p>
-              <button type="button" class="reset-order-btn">Place Another Order</button>
-            `;
-            confirmationBox.classList.add('visible');
-            const resetBtn = confirmationBox.querySelector('.reset-order-btn');
-            if (resetBtn) {
-              resetBtn.addEventListener('click', () => {
-                confirmationBox.classList.remove('visible', 'is-error');
-                requiredFields.forEach(({ id }) => {
-                  const input = document.getElementById(id);
-                  if (input) input.value = '';
-                });
-              });
-            }
+          try {
+            sessionStorage.setItem('carScannerOrder', JSON.stringify(values));
+          } catch (_) {
+            // Ignore storage errors and still redirect
           }
+
+          window.location.href = 'thank-you.html';
         } catch (err) {
           if (confirmationBox) {
             confirmationBox.classList.add('is-error', 'visible');
